@@ -2,3 +2,7 @@
   type: tableaux
   count: 3
   reason: the three tables overflowed the page by 203 px on 375 px screens; the same parameters, the 30 easings grouped by family and the chart support matrix are kept as nested lists with identical content
+- page: chart-js/index.html
+  type: interactifs
+  count: 3
+  reason: the three disabled, always-checked checkboxes of the "On this page, you'll learn" list had no accessible label and could not be clicked; the same list items stay as a plain bullet list with identical text, plus three new items
