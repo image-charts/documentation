@@ -1,20 +1,32 @@
 ---
-title: Chart.js
-description: "How to use Chart.js server-side and generate images of chart.js charts."
+title: "Chart.js to Image API: Render Chart.js Charts as PNG by URL"
+sidebar_label: Chart.js
+description: "Turn a Chart.js configuration into a PNG image with one GET URL, server-side. Supported version (2.8.0), default colors, size, background, code examples and FAQ."
 sidebar_position: 11
 ---
 
-# Chart.js
+# Chart.js to image: render a Chart.js chart as a PNG from a URL
+
+Image-Charts turns a Chart.js configuration into a PNG image on its servers. You put the configuration in the `c` parameter of `https://image-charts.com/chart.js/2.8.0`, and the URL returns the image. Your side needs no browser, no canvas and no Node.js. Because it is a plain GET request, the URL works as the `src` of an `<img>` tag in an email, a PDF or a chat message. The API reads the Chart.js **2.8.0** configuration format.
+
+```
+https://image-charts.com/chart.js/2.8.0?bkg=white&c={"type":"pie","data":{"labels":["Email","Search","Direct"],"datasets":[{"data":[12,30,18]}]}}
+```
+
+That URL returns a 1000 × 600 pixel PNG: 500 × 300 by default, drawn at a pixel ratio of 2. The slices get the [default colors](#default-colors) because the dataset sets no `backgroundColor`. What this page says about the API's behavior was measured on the live API on 3 December 2026.
 
 ## Overview
 
 On this page, you'll learn:
 
-- [x] What is Chart.js
-- [x] How to use Chart.js configuration object as input for Image-Charts
-- [x] How to customize your Chart.js image chart
+- What is Chart.js
+- How to use Chart.js configuration object as input for Image-Charts
+- Which Chart.js version is supported, and how to adapt a Chart.js 3 or 4 configuration
+- Which colors a chart gets when you set none
+- How to customize your Chart.js image chart
+- How to get the image from curl, Python and Node.js
 
-Chart.js is most popular open-source charting library. Image Charts supports [Chart.js configuration object](https://www.chartjs.org/docs/2.8.0) as input in the URL.
+Chart.js is the most popular open-source charting library. Image Charts supports [Chart.js configuration object](https://www.chartjs.org/docs/2.8.0) as input in the URL.
 
 
 A Chart.js definition like the one below is represented in JavaScript Object Notation (JSON). Take a look at [Chart.js documentation](https://www.chartjs.org/docs/2.8.0/charts/) to discover all the available parameters.
@@ -91,18 +103,69 @@ A definition with too many datasets, points, labels or texts is refused with a `
 
 ## Chart.js version
 
-Depending on your project requirements and usage, Image-Charts API can handles multiple version of chart.js definition object. Chart.js version is defined as follow:
+The Chart.js version is part of the path:
 
 ```url
-https://image-charts/chart.js/{version}
+https://image-charts.com/chart.js/{version}
 ```
 
 With `version` being one of:
 
-- `2.8.0` ([documentation](https://www.chartjs.org/docs/2.8.0/)
+- `2.8.0` ([documentation](https://www.chartjs.org/docs/2.8.0/))
 - Need another version for your project? [Contact us](mailto:support@image-charts.com)
 
+Any other value in the path (`3.2.0`, `4.4.0`, `2.9.4`, `latest`) is not an API route. The request is redirected to the website and ends on a `404` HTML page instead of an image.
+
+### Chart.js 3 and 4 configurations
+
+A configuration written for Chart.js 3 or 4 is still drawn, with an HTTP `200`, but the options whose name changed in version 3 are ignored. For instance, `options.plugins.legend` has no effect and a `scales.y` block does not set the y axis. Pie, doughnut and polar area charts usually need no change, because their `data` block has the same shape in both versions.
+
+To make a Chart.js 3 or 4 configuration render as intended, write these options the 2.8.0 way ([Chart.js 3 migration guide](https://www.chartjs.org/docs/latest/migration/v3-migration.html)):
+
+- `options.plugins.legend` → `options.legend`
+- `options.plugins.title` → `options.title`
+- `options.plugins.tooltip` → `options.tooltips`
+- `options.scales.x: {…}` → `options.scales.xAxes: [{…}]`, and `scales.y` → `scales.yAxes: [{…}]`
+- `scales.y.min` and `scales.y.max` → `yAxes: [{ ticks: { min, max } }]`
+- `scales.y.beginAtZero` → `yAxes: [{ ticks: { beginAtZero: true } }]`
+- `indexAxis: 'y'` on a bar chart → `"type": "horizontalBar"`
+
 Need Chart.js 3 or 4 rendered on your own servers instead? [Server-side chart rendering: library or hosted API](https://www.image-charts.com/server-side-chart-rendering) compares chartjs-node-canvas, the Highcharts export server, AG Charts and Image-Charts, with their licences and requirements.
+
+## Default colors
+
+When a dataset sets no `backgroundColor`, Image-Charts fills it from a palette of seven colors, in this order:
+
+1. `#4d89f9` (blue)
+2. `#00b88a` (green)
+3. `#ff9f40` (orange)
+4. `#ff6384` (pink)
+5. `#9966ff` (purple)
+6. `#ffcc33` (yellow)
+7. `#c9cbcf` (grey)
+
+![Chart.js pie chart rendered by Image-Charts with no backgroundColor, seven slices in the default palette (blue #4d89f9, green #00b88a, orange #ff9f40, pink #ff6384, purple #9966ff, yellow #ffcc33 and grey #c9cbcf), each hex code shown in the legend](/img/docs/chartjs-default-palette-pie.png)
+
+```json
+{
+  "type": "pie",
+  "data": {
+    "labels": ["#4d89f9", "#00b88a", "#ff9f40", "#ff6384", "#9966ff", "#ffcc33", "#c9cbcf"],
+    "datasets": [{ "data": [1, 1, 1, 1, 1, 1, 1] }]
+  },
+  "options": { "legend": { "position": "right" } }
+}
+```
+
+How the palette is applied depends on the chart type:
+
+- **Pie and doughnut charts**: one color per slice (arc segment). After the seventh slice the palette starts over, so slice 8 is blue again.
+- **Bar and line charts**: one color per dataset. Every bar of the first dataset is blue, every bar of the second is green, and so on.
+- **Line charts** are filled under the line by default. Add `"fill": false` to a dataset to draw only the line, and give each dataset a `label`, otherwise the legend reads `undefined`.
+
+Chart.js itself behaves differently. Its documented default color is `rgba(0, 0, 0, 0.1)`, a light grey, in [2.8.0](https://www.chartjs.org/docs/2.8.0/general/colors.html), in [3.2.0 for pie and doughnut arcs](https://www.chartjs.org/docs/3.2.0/charts/doughnut.html) and in [the current version](https://www.chartjs.org/docs/latest/general/colors.html). In the browser, a pie chart without `backgroundColor` therefore has grey slices, unless the Colors plugin of Chart.js 4 is enabled. The same configuration sent to Image-Charts gets the seven colors above.
+
+To choose the colors yourself, set `backgroundColor` on the dataset, either one color for the whole dataset or an array with one color per slice or bar. Hex codes, `rgb()`, `rgba()` and color names all work, for instance `"backgroundColor": ["#e8710a", "rgba(26,115,232,0.5)", "green"]`. The [pie chart example](#chart-definition) above sets five `rgba()` colors this way.
 
 ## Chart size
 
@@ -174,8 +237,10 @@ A category axis renders one tick per label between `ticks.min` and `ticks.max`. 
 Chart background color can be defined with the `backgroundColor` (or `bkg`) query parameter. Image charts accepts multiple color format:
 
 - rgb: `bkg=rgb(255,255,120)`, `backgroundColor=rgb(0,0,0)`
-- named colors (default value is `black`): `backgroundColor=red`, `bkg=white`
+- named colors: `backgroundColor=red`, `bkg=white`
 - url-encoded hex values: `bkg=%23ff00ff`, `backgroundColor=%23ffff00`
+
+Without `bkg`, the background is black at about 10% opacity (alpha 25 out of 255), so the PNG looks light grey on a white page and dark on a dark one. Set `bkg=white` for an opaque white background.
 
 
 Here is a bubble chart with a near white background (`bkg=%23FCFCFC`):
@@ -353,3 +418,91 @@ Bar chart below has 3 datasets and each bar has 10px rounded corners:
 ```
 
 [![chart](https://image-charts.com/chart.js/2.8.0?bkg=white&c=%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%20%20%22data%22%3A%20%7B%0A%20%20%20%20%22labels%22%3A%20%5B%0A%20%20%20%20%20%20%22Red%22%2C%0A%20%20%20%20%20%20%22Blue%22%2C%0A%20%20%20%20%20%20%22Yellow%22%2C%0A%20%20%20%20%20%20%22Green%22%2C%0A%20%20%20%20%20%20%22Purple%22%2C%0A%20%20%20%20%20%20%22Orange%22%0A%20%20%20%20%5D%2C%0A%20%20%20%20%22datasets%22%3A%20%5B%0A%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%22label%22%3A%20%22data%200%22%2C%0A%20%20%20%20%20%20%20%20%22data%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%2012%2C%0A%20%20%20%20%20%20%20%20%20%2019%2C%0A%20%20%20%20%20%20%20%20%20%203%2C%0A%20%20%20%20%20%20%20%20%20%205%2C%0A%20%20%20%20%20%20%20%20%20%202%2C%0A%20%20%20%20%20%20%20%20%20%203%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22backgroundColor%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C99%2C132%2C1%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2854%2C%20162%2C%20235%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20206%2C%2086%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2875%2C%20192%2C%20192%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28153%2C%20102%2C%20255%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20159%2C%2064%2C%201%29%22%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22borderWidth%22%3A%200%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%22label%22%3A%20%22data%201%22%2C%0A%20%20%20%20%20%20%20%20%22data%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%2020%2C%0A%20%20%20%20%20%20%20%20%20%205%2C%0A%20%20%20%20%20%20%20%20%20%2010%2C%0A%20%20%20%20%20%20%20%20%20%2015%2C%0A%20%20%20%20%20%20%20%20%20%2012%2C%0A%20%20%20%20%20%20%20%20%20%2013%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22backgroundColor%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20159%2C%2064%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%2099%2C%20132%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20206%2C%2086%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2854%2C%20162%2C%20235%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28153%2C%20102%2C%20255%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2875%2C%20192%2C%20192%2C%201%29%22%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22borderWidth%22%3A%200%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%22label%22%3A%20%22data%202%22%2C%0A%20%20%20%20%20%20%20%20%22data%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%2020%2C%0A%20%20%20%20%20%20%20%20%20%200%2C%0A%20%20%20%20%20%20%20%20%20%2030%2C%0A%20%20%20%20%20%20%20%20%20%200%2C%0A%20%20%20%20%20%20%20%20%20%20-5%2C%0A%20%20%20%20%20%20%20%20%20%20-10%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22backgroundColor%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2875%2C%20192%2C%20192%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20159%2C%2064%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%2099%2C%20132%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20206%2C%2086%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2854%2C%20162%2C%20235%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28153%2C%20102%2C%20255%2C%201%29%22%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22borderWidth%22%3A%200%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%5D%0A%20%20%7D%2C%0A%20%20%22options%22%3A%20%7B%0A%20%20%20%20%22rectangleRadius%22%3A%2010%2C%0A%20%20%20%20%22scales%22%3A%20%7B%0A%20%20%20%20%20%20%22yAxes%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22ticks%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22beginAtZero%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%22stacked%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22radius%22%3A%2025%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22xAxes%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22ticks%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22beginAtZero%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%22stacked%22%3A%20true%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%0A%20%20%7D%0A%7D&icac=documentation&ichm=5cadfb9931080901d88df685327f38ca0d5a5eb4997a41604d1789222e0f0d99)](https://editor.image-charts.com/chart.js/2.8.0?bkg=white&c=%7B%0A%20%20%22type%22%3A%20%22bar%22%2C%0A%20%20%22data%22%3A%20%7B%0A%20%20%20%20%22labels%22%3A%20%5B%0A%20%20%20%20%20%20%22Red%22%2C%0A%20%20%20%20%20%20%22Blue%22%2C%0A%20%20%20%20%20%20%22Yellow%22%2C%0A%20%20%20%20%20%20%22Green%22%2C%0A%20%20%20%20%20%20%22Purple%22%2C%0A%20%20%20%20%20%20%22Orange%22%0A%20%20%20%20%5D%2C%0A%20%20%20%20%22datasets%22%3A%20%5B%0A%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%22label%22%3A%20%22data%200%22%2C%0A%20%20%20%20%20%20%20%20%22data%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%2012%2C%0A%20%20%20%20%20%20%20%20%20%2019%2C%0A%20%20%20%20%20%20%20%20%20%203%2C%0A%20%20%20%20%20%20%20%20%20%205%2C%0A%20%20%20%20%20%20%20%20%20%202%2C%0A%20%20%20%20%20%20%20%20%20%203%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22backgroundColor%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C99%2C132%2C1%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2854%2C%20162%2C%20235%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20206%2C%2086%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2875%2C%20192%2C%20192%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28153%2C%20102%2C%20255%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20159%2C%2064%2C%201%29%22%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22borderWidth%22%3A%200%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%22label%22%3A%20%22data%201%22%2C%0A%20%20%20%20%20%20%20%20%22data%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%2020%2C%0A%20%20%20%20%20%20%20%20%20%205%2C%0A%20%20%20%20%20%20%20%20%20%2010%2C%0A%20%20%20%20%20%20%20%20%20%2015%2C%0A%20%20%20%20%20%20%20%20%20%2012%2C%0A%20%20%20%20%20%20%20%20%20%2013%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22backgroundColor%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20159%2C%2064%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%2099%2C%20132%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20206%2C%2086%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2854%2C%20162%2C%20235%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28153%2C%20102%2C%20255%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2875%2C%20192%2C%20192%2C%201%29%22%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22borderWidth%22%3A%200%0A%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%22label%22%3A%20%22data%202%22%2C%0A%20%20%20%20%20%20%20%20%22data%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%2020%2C%0A%20%20%20%20%20%20%20%20%20%200%2C%0A%20%20%20%20%20%20%20%20%20%2030%2C%0A%20%20%20%20%20%20%20%20%20%200%2C%0A%20%20%20%20%20%20%20%20%20%20-5%2C%0A%20%20%20%20%20%20%20%20%20%20-10%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22backgroundColor%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2875%2C%20192%2C%20192%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20159%2C%2064%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%2099%2C%20132%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28255%2C%20206%2C%2086%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%2854%2C%20162%2C%20235%2C%201%29%22%2C%0A%20%20%20%20%20%20%20%20%20%20%22rgba%28153%2C%20102%2C%20255%2C%201%29%22%0A%20%20%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%20%20%22borderWidth%22%3A%200%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%5D%0A%20%20%7D%2C%0A%20%20%22options%22%3A%20%7B%0A%20%20%20%20%22rectangleRadius%22%3A%2010%2C%0A%20%20%20%20%22scales%22%3A%20%7B%0A%20%20%20%20%20%20%22yAxes%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22ticks%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22beginAtZero%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%22stacked%22%3A%20true%2C%0A%20%20%20%20%20%20%20%20%20%20%22radius%22%3A%2025%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%2C%0A%20%20%20%20%20%20%22xAxes%22%3A%20%5B%0A%20%20%20%20%20%20%20%20%7B%0A%20%20%20%20%20%20%20%20%20%20%22ticks%22%3A%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%22beginAtZero%22%3A%20true%0A%20%20%20%20%20%20%20%20%20%20%7D%2C%0A%20%20%20%20%20%20%20%20%20%20%22stacked%22%3A%20true%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%5D%0A%20%20%20%20%7D%0A%20%20%7D%0A%7D&icac=documentation&ichm=5cadfb9931080901d88df685327f38ca0d5a5eb4997a41604d1789222e0f0d99)
+
+## Code examples
+
+Each example below sends the same pie chart configuration and saves the PNG to `chart.png`. All three were run against the API on 3 December 2026.
+
+curl, which URL-encodes the configuration for you:
+
+```bash
+curl -G https://image-charts.com/chart.js/2.8.0 \
+  --data-urlencode 'bkg=white' \
+  --data-urlencode 'c={"type":"pie","data":{"labels":["Email","Search","Direct"],"datasets":[{"data":[12,30,18]}]}}' \
+  -o chart.png
+```
+
+Python, standard library only:
+
+```python
+import json
+import urllib.parse
+import urllib.request
+
+config = {
+    "type": "pie",
+    "data": {
+        "labels": ["Email", "Search", "Direct"],
+        "datasets": [{"data": [12, 30, 18]}],
+    },
+}
+url = "https://image-charts.com/chart.js/2.8.0?bkg=white&c=" + urllib.parse.quote(json.dumps(config))
+urllib.request.urlretrieve(url, "chart.png")
+```
+
+Node.js, with the [`chart.js-image`](https://github.com/image-charts/chartjs-image-javascript) package (`npm install chart.js-image`):
+
+```javascript
+const ChartJSImage = require('chart.js-image');
+
+const chart = ChartJSImage()
+  .chart({
+    type: 'pie',
+    data: {
+      labels: ['Email', 'Search', 'Direct'],
+      datasets: [{ data: [12, 30, 18] }],
+    },
+  })
+  .backgroundColor('white')
+  .width(500)
+  .height(300);
+
+console.log(chart.toURL()); // the image URL, ready for an <img> tag
+chart.toFile('chart.png'); // Promise, writes the PNG
+```
+
+The same package also has `toBuffer()` and `toDataURI()`. The latter returns a `data:image/png;base64,…` string. In HTML, the URL goes straight into an image tag, URL-encoded:
+
+```html
+<img src="https://image-charts.com/chart.js/2.8.0?bkg=white&c=%7B%22type%22%3A%22pie%22%2C%22data%22%3A%7B%22labels%22%3A%5B%22Email%22%2C%22Search%22%2C%22Direct%22%5D%2C%22datasets%22%3A%5B%7B%22data%22%3A%5B12%2C30%2C18%5D%7D%5D%7D%7D" alt="Pie chart of traffic sources: Email 12, Search 30, Direct 18" width="500" height="300">
+```
+
+## FAQ
+
+### Which Chart.js version does Image-Charts support?
+
+Image-Charts renders configurations written for Chart.js 2.8.0, the one version served by the `https://image-charts.com/chart.js/2.8.0` path. Other versions in the path end on a `404` page. A Chart.js 3 or 4 configuration is drawn, but the options renamed in version 3 are ignored. [Chart.js 3 and 4 configurations](#chartjs-3-and-4-configurations) lists their 2.8.0 equivalents.
+
+### Why are my Chart.js pie chart slices grey when I set no backgroundColor?
+
+In Chart.js, including 3.2.0, the default `backgroundColor` of a pie or doughnut arc is `rgba(0, 0, 0, 0.1)`, a light grey. Set `backgroundColor` on the dataset with one color per slice, or turn on the Colors plugin in Chart.js 4. On Image-Charts, the same dataset gets a [seven-color palette](#default-colors) instead, starting with `#4d89f9` and `#00b88a`.
+
+### Is there a server-side equivalent of toBase64Image()?
+
+`toBase64Image()` is a method of a chart already drawn in the browser, and it returns a data URL. On a server there is no chart to call it on. Request the Image-Charts URL instead, whose response body is the PNG. If you need a base64 data URL, encode that response, or call `toDataURI()` of the `chart.js-image` Node.js package, which returns `data:image/png;base64,…`.
+
+### Can I send the Chart.js configuration with a POST request?
+
+No. `/chart.js/2.8.0` answers GET requests, and a POST to it returns `404`. Put the configuration in the `c` (or `chart`) query parameter, URL-encoded, or base64-encoded with `encoding=base64`.
+
+### What format and size is the image?
+
+A PNG (`image/png`). The default size is `width=500` and `height=300`; each side accepts 1 to 999. The chart is drawn at a [pixel ratio](#pixel-ratio) of 2, so the default PNG is 1000 × 600 pixels, and `devicePixelRatio: 1` gives exactly the requested size.
+
+### Why does my chart image have an image-charts.com mark in the corner?
+
+Charts requested without a signature carry a small `image-charts.com` watermark at the top right. Paid plans remove it by signing the URL with `icac` and `ichm`, as explained in [Remove the watermark](#remove-the-watermark).
+
+### Can I use JavaScript callbacks, such as a tick formatter?
+
+No. The configuration is read as JSON (or a JavaScript object literal) and functions are not supported. Format your values before you send them, for instance in the `labels`.
