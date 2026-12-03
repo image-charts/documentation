@@ -19,12 +19,12 @@ That URL returns a 1000 × 600 pixel PNG: 500 × 300 by default, drawn at a pixe
 
 On this page, you'll learn:
 
-- [x] What is Chart.js
-- [x] How to use Chart.js configuration object as input for Image-Charts
-- [x] Which Chart.js version is supported, and how to adapt a Chart.js 3 or 4 configuration
-- [x] Which colors a chart gets when you set none
-- [x] How to customize your Chart.js image chart
-- [x] How to get the image from curl, Python and Node.js
+- What is Chart.js
+- How to use Chart.js configuration object as input for Image-Charts
+- Which Chart.js version is supported, and how to adapt a Chart.js 3 or 4 configuration
+- Which colors a chart gets when you set none
+- How to customize your Chart.js image chart
+- How to get the image from curl, Python and Node.js
 
 Chart.js is the most popular open-source charting library. Image Charts supports [Chart.js configuration object](https://www.chartjs.org/docs/2.8.0) as input in the URL.
 
