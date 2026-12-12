@@ -1,8 +1,12 @@
-- page: docs/reference/animation.md
-  type: tableaux
-  count: 3
-  reason: the three tables overflowed the page by 203 px on 375 px screens; the same parameters, the 30 easings grouped by family and the chart support matrix are kept as nested lists with identical content
-- page: chart-js/index.html
-  type: interactifs
-  count: 3
-  reason: the three disabled, always-checked checkboxes of the "On this page, you'll learn" list had no accessible label and could not be clicked; the same list items stay as a plain bullet list with identical text, plus three new items
+- page: /reference/line-markers
+  type: page
+  count: 1
+  reason: line markers (chm=D) are documented in the "Line Markers" section of /reference/markers/ since PR 17 (2020); this URL answers 404 in production because the netlify.toml redirect is never applied, the new _redirects rule sends its visitors to that section's page with a 301
+- page: /reference/shape-markers
+  type: page
+  count: 1
+  reason: shape markers (chm with the o, s and d shapes) are documented in the "Shape Markers" section at the top of /reference/markers/; the old URL is a 404 in production today and the 301 restores the path to that section
+- page: /reference/compound-charts
+  type: page
+  count: 1
+  reason: mixed bar and line charts are covered by "Creating a Compound Chart (Mixed Charts)" and its three examples on /reference/markers/; the URL returns 404 today, the 301 hands its backlinks to the page that holds this content
