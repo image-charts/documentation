@@ -53,11 +53,22 @@ const config = {
           routeBasePath: "/",
           sidebarPath: require.resolve("./sidebars.js"),
           editUrl: "https://github.com/image-charts/documentation/edit/master/",
+          // Docusaurus defaults, plus two GENERATED-*.md partials imported by
+          // the errors and gallery pages, never pages of their own
+          // (static/_redirects sends their old URLs to those pages).
+          exclude: [
+            "**/_*.{js,jsx,ts,tsx,md,mdx}",
+            "**/_*/**",
+            "**/*.test.{js,jsx,ts,tsx}",
+            "**/__tests__/**",
+            "**/GENERATED-error-codes.md",
+            "**/GENERATED-gallery.md",
+          ],
         },
         blog: false,
         sitemap: {
-          // GENERATED-*.md are partials imported by errors, gallery and
-          // chart-font; Netlify answers their mixed-case URL with a 301.
+          // GENERATED-google-fonts.md is a partial imported by chart-font;
+          // Netlify answers its mixed-case URL with a 301.
           ignorePatterns: ["/GENERATED-*/", "/GENERATED-*/**"],
         },
         theme: {

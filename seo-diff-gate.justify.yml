@@ -1,12 +1,8 @@
-- page: /reference/line-markers
+- page: /GENERATED-error-codes
   type: page
   count: 1
-  reason: line markers (chm=D) are documented in the "Line Markers" section of /reference/markers/ since PR 17 (2020); this URL answers 404 in production because the netlify.toml redirect is never applied, the new _redirects rule sends its visitors to that section's page with a 301
-- page: /reference/shape-markers
+  reason: partial generated from errors.json and imported by /errors/, where the same error code list is shown in full; as a page of its own it duplicated /errors/ under a URL Netlify redirects to lowercase, the 301 sends it to /errors/
+- page: /GENERATED-gallery
   type: page
   count: 1
-  reason: shape markers (chm with the o, s and d shapes) are documented in the "Shape Markers" section at the top of /reference/markers/; the old URL is a 404 in production today and the 301 restores the path to that section
-- page: /reference/compound-charts
-  type: page
-  count: 1
-  reason: mixed bar and line charts are covered by "Creating a Compound Chart (Mixed Charts)" and its three examples on /reference/markers/; the URL returns 404 today, the 301 hands its backlinks to the page that holds this content
+  reason: partial generated from gallery.json and imported by /gallery/, which shows every chart of it; 93 impressions and 0 clics on 90 days in Search Console for its lowercase URL, the 301 consolidates them on /gallery/

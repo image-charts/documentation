@@ -3,3 +3,9 @@
 /reference/line-markers      /reference/markers/  301
 /reference/shape-markers     /reference/markers/  301
 /reference/compound-charts   /reference/markers/  301
+
+# GENERATED-*.md partials, shown inside the page that imports them.
+/GENERATED-error-codes       /errors/              301
+/generated-error-codes       /errors/              301
+/GENERATED-gallery           /gallery/             301
+/generated-gallery           /gallery/             301
