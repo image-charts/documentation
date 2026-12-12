@@ -5,26 +5,4 @@
 [build.environment]
   NODE_VERSION = "20"
 
-[[redirects]]
-  from = "/reference/line-markers/"
-  to = "/reference/markers/"
-  status = 301
-  force = false
-
-[[redirects]]
-  from = "/reference/shape-markers/"
-  to = "/reference/markers/"
-  status = 301
-  force = false
-
-[[redirects]]
-  from = "/reference/compound-charts/"
-  to = "/reference/markers/"
-  status = 301
-  force = false
-
-# SPA fallback for client-side routing
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+# Redirects live in static/_redirects, which Docusaurus copies to build/.
