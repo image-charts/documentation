@@ -213,9 +213,7 @@ The curl, Python and Node.js examples download the same PNG, `qr.png`. They were
 ### HTML
 
 ```html
-<img
-  src="https://image-charts.com/chart?cht=qr&chs=300x300&chl=https%3A%2F%2Fwww.image-charts.com"
-  width="300" height="300" alt="QR code that opens www.image-charts.com">
+<img alt="QR code that opens www.image-charts.com" width="300" height="300" src="https://image-charts.com/chart?cht=qr&chs=300x300&chl=https%3A%2F%2Fwww.image-charts.com">
 ```
 
 In HTML, write each `&` of the URL as `&amp;` if your template does not do it for you.
