@@ -68,7 +68,7 @@ x-ic-error-validation: [{"message":"The chart has 1001 series, more than 1000. M
 | `chls` | The series drawn with a dashed line hold at most 1,000 points together. | Send fewer points, or leave out the dash and space lengths to draw solid lines. |
 | [`chg`](/reference/grid-lines) | The dash and the space of a dashed grid average at least 1 pixel. | Lengthen the dash and the space. |
 
-`chl` has no text limit on a [QR code](/qr-codes) or a [Graphviz chart](/graph-viz-charts). These charts read `chl` as their data.
+`chl` has no text limit on a [QR code](/qr-codes) or a [Graphviz chart](/graph-viz-charts). These charts read `chl` as their data. A QR code still has its own [capacity](/qr-codes#capacity): 2,953 bytes at error correction level `L`.
 
 Some examples of how to stay under a limit:
 
