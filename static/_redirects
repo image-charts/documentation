@@ -1,0 +1,5 @@
+# Netlify redirects. Docusaurus copies this file to build/, the directory the
+# GitHub Actions workflow deploys (the [[redirects]] of netlify.toml are not applied).
+/reference/line-markers      /reference/markers/  301
+/reference/shape-markers     /reference/markers/  301
+/reference/compound-charts   /reference/markers/  301

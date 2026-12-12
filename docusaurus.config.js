@@ -8,6 +8,7 @@ const config = {
 
   url: "https://documentation.image-charts.com",
   baseUrl: "/",
+  trailingSlash: true,
 
   organizationName: "image-charts",
   projectName: "documentation",
@@ -51,7 +52,7 @@ const config = {
         docs: {
           routeBasePath: "/",
           sidebarPath: require.resolve("./sidebars.js"),
-          editUrl: "https://github.com/image-charts/documentation/edit/master/docusaurus/",
+          editUrl: "https://github.com/image-charts/documentation/edit/master/",
         },
         blog: false,
         theme: {
