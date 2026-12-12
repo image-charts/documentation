@@ -27,6 +27,9 @@ const config = {
 
   clientModules: [require.resolve("./src/editor.js")],
 
+  // Writes build/llms.txt from the built pages (see scripts/llms-txt.js).
+  plugins: [require.resolve("./scripts/llms-txt.js")],
+
   themes: [
     "@docusaurus/theme-mermaid",
     [
