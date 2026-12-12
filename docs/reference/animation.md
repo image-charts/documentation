@@ -7,9 +7,13 @@ sidebar_position: 4
 
 # Animated chart GIFs
 
-Add `&chan` to an Image-Charts URL and the API returns an animated GIF instead of a PNG: the bars grow, the lines draw, the pie slices open, then the GIF stops on the finished chart. A GIF plays where JavaScript cannot run, so the animation still works in emails, Slack and Microsoft Teams messages, chat bots and PDF-free reports.
+To turn a chart into an animated GIF, add `&chan` to its Image-Charts URL. The API then returns a GIF instead of a PNG: bars grow, lines draw and pie slices open over 1.2 seconds, then the image stops on the finished chart. No JavaScript is involved, so the animation plays in emails, Slack, Microsoft Teams and chat bots.
 
-<img src="https://i.imgur.com/BQXuCnf.gif" alt="Animated reaction GIF of a person cheering" style={{width: '200px'}} />
+```
+https://image-charts.com/chart?cht=bvg&chs=700x200&chd=t:10,40,25,60&chco=4ECDC4&chxt=x,y&chan
+```
+
+![Animated bar chart GIF: four teal bars grow from the x axis to 10, 40, 25 and 60, then stop](https://image-charts.com/chart?cht=bvg&chs=700x200&chd=t:10,40,25,60&chco=4ECDC4&chxt=x,y&chan)
 
 ## How do I make an animated chart GIF?
 
