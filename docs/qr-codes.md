@@ -7,7 +7,7 @@ sidebar_position: 10
 
 # QR Code API: generate a QR code image from a URL
 
-The Image-Charts QR code API returns a QR code as a PNG or SVG image from a single GET request. Put `cht=qr` in the URL, the size in pixels in `chs` and the URL-encoded text in `chl`. The response body is the image, so the same URL works in a browser, an `<img>` tag, an email template or a spreadsheet cell. No SDK is needed, and the free tier needs no account.
+The Image-Charts QR code API returns a QR code as a PNG or SVG image from a single GET request. Put `cht=qr` in the URL, the size in pixels in `chs` and the URL-encoded text in `chl`. The response body is the image, so the same URL works in a browser, an HTML image tag, an email template or a spreadsheet cell. No SDK is needed, and the free tier needs no account.
 
 ```
 https://image-charts.com/chart?cht=qr&chs=300x300&chl=https%3A%2F%2Fwww.image-charts.com
