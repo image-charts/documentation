@@ -6,3 +6,7 @@
   type: page
   count: 1
   reason: partial generated from gallery.json and imported by /gallery/, which shows every chart of it; 93 impressions and 0 clics on 90 days in Search Console for its lowercase URL, the 301 consolidates them on /gallery/
+- page: /GENERATED-google-fonts
+  type: page
+  count: 1
+  reason: partial generated from swagger.json and imported by /reference/chart-font/, which already shows the full Google Fonts list; as a page of its own it competed with chart-font on the same queries (1242 impressions, 0 clics, position 13.7 on 90 days in Search Console), the 301 consolidates that URL on /reference/chart-font/ and no content is lost
