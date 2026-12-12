@@ -55,6 +55,11 @@ const config = {
           editUrl: "https://github.com/image-charts/documentation/edit/master/",
         },
         blog: false,
+        sitemap: {
+          // GENERATED-*.md are partials imported by errors, gallery and
+          // chart-font; Netlify answers their mixed-case URL with a 301.
+          ignorePatterns: ["/GENERATED-*/", "/GENERATED-*/**"],
+        },
         theme: {
           customCss: require.resolve("./src/css/custom.css"),
         },
