@@ -15,11 +15,24 @@ https://image-charts.com/chart.js/2.8.0?bkg=white&c={"type":"pie","data":{"label
 
 That URL returns a 1000 × 600 pixel PNG: 500 × 300 by default, drawn at a pixel ratio of 2. The slices get the [default colors](#default-colors) because the dataset sets no `backgroundColor`. What this page says about the API's behavior was measured on the live API on 3 December 2026.
 
+## Convert a Chart.js chart to an image
+
+Where the image is needed decides the method:
+
+| Where you are | Method | What you get |
+|---|---|---|
+| In the browser, with the chart already drawn | `chart.toBase64Image()` from Chart.js | A `data:image/png;base64,…` URL of the canvas, with a transparent background unless you paint one |
+| On your own Node.js server | A canvas package, such as `chartjs-node-canvas` | A PNG buffer, with `canvas` and its system libraries installed on the server |
+| Anywhere a URL works (email, PDF, Slack, a backend in any language) | The Image-Charts URL on this page | A PNG answered by a GET request, with nothing to install |
+
+To convert a chart that already runs in your page, keep its configuration object: the `type`, `data` and `options` you passed to `new Chart(ctx, config)`. Send that object as the `c` parameter, and the same chart comes back as a PNG. Functions in the configuration, such as callbacks, are not supported, and options renamed in Chart.js 3 must be written the [2.8.0 way](#chartjs-3-and-4-configurations).
+
 ## Overview
 
 On this page, you'll learn:
 
 - What is Chart.js
+- Which method converts a Chart.js chart to an image, in the browser, on your server or by URL
 - How to use Chart.js configuration object as input for Image-Charts
 - Which Chart.js version is supported, and how to adapt a Chart.js 3 or 4 configuration
 - Which colors a chart gets when you set none
