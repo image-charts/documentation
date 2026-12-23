@@ -3,7 +3,95 @@ title: "QR Code API: Generate a QR Code Image from a URL"
 sidebar_label: QR Codes
 description: "Generate a QR code image with one GET request: cht=qr, chs for the size, chl for the text. Parameters, capacity, payload formats (URL, WiFi, vCard), errors and code."
 sidebar_position: 10
+image: /img/qr-codes/qr-code-example.png
 ---
+
+<head>
+  <script type="application/ld+json">{JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "FAQPage",
+        "@id": "https://documentation.image-charts.com/qr-codes/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is the QR code API free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Requests without an account are free, limited to 10 per minute per IP address, and the code carries a small Image-Charts mark in its margin. A paid plan signs each URL with your account, which raises that limit and removes the mark."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need an API key?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not for the free tier. A paid account adds two query parameters instead of a header: icac, your account ID, and ichm, an HMAC-SHA256 signature of the query. The URL stays a plain image link."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the default QR code size?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There is none: chs is required. chs=150x150 gives a code that a phone reads from a screen, and chs=300x300 or an SVG suits print."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much text can a QR code hold?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Up to 2,953 bytes of UTF-8 text, 4,296 letters or 7,089 digits at error correction level L, less at higher levels."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I put a logo in the middle of the code?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not with a parameter. Render the code at level H, which survives about 30% damage, paste a small logo over its center in your own tool, then check that phones still scan it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does chart.googleapis.com still generate QR codes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. A request to the chart.googleapis.com QR code endpoint returned HTTP 404 when we tested it on 23 December 2026. Keep the query string and change the host to image-charts.com."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the API make dynamic QR codes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The code holds exactly the text you send. To change where a printed code leads, encode a short URL on your own domain and change its redirect on your side."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "ImageObject",
+        "@id": "https://documentation.image-charts.com/qr-codes/#qr-code-example",
+        "contentUrl": "https://documentation.image-charts.com/img/qr-codes/qr-code-example.png",
+        "url": "https://documentation.image-charts.com/img/qr-codes/qr-code-example.png",
+        "name": "QR code example image",
+        "caption": "A 300 × 300 PNG QR code that opens www.image-charts.com when scanned, returned by the Image-Charts QR code API.",
+        "encodingFormat": "image/png",
+        "width": 300,
+        "height": 300,
+        "representativeOfPage": true,
+        "creator": {
+          "@type": "Organization",
+          "name": "Image-Charts",
+          "url": "https://www.image-charts.com"
+        }
+      }
+    ]
+  })}</script>
+</head>
 
 # QR Code API: generate a QR code image from a URL
 
@@ -13,9 +101,9 @@ The Image-Charts QR code API returns a QR code as a PNG or SVG image from a sing
 https://image-charts.com/chart?cht=qr&chs=300x300&chl=https%3A%2F%2Fwww.image-charts.com
 ```
 
-[![QR code that opens www.image-charts.com](https://image-charts.com/chart?cht=qr&chs=300x300&chl=https%3A%2F%2Fwww.image-charts.com&icac=documentation&ichm=13d1e45a90eadf0778d8eea36ec0112ab10c022484e850002be1cc894bad1118)](https://editor.image-charts.com/?tab_viewer=image&tab_editor=form#https:/image-charts.com/chart?cht=qr&chs=300x300&chl=https%3A%2F%2Fwww.image-charts.com&icac=documentation&ichm=13d1e45a90eadf0778d8eea36ec0112ab10c022484e850002be1cc894bad1118)
+<a href="https://editor.image-charts.com/?tab_viewer=image&tab_editor=form#https:/image-charts.com/chart?cht=qr&chs=300x300&chl=https%3A%2F%2Fwww.image-charts.com&icac=documentation&ichm=13d1e45a90eadf0778d8eea36ec0112ab10c022484e850002be1cc894bad1118"><img src="/img/qr-codes/qr-code-example.png" alt="QR code example image: a 300 × 300 PNG that opens www.image-charts.com when scanned" width="300" height="300" fetchPriority="high" decoding="async" /></a>
 
-Scan it and your phone opens www.image-charts.com. The behavior this page describes was measured on the live API on 12 December 2026.
+Scan it and your phone opens www.image-charts.com. This image is the response of the URL above, saved as it came back: [download the QR code example image](pathname:///img/qr-codes/qr-code-example.png) (PNG, 300 × 300 pixels) to test a scanner or a layout. The behavior this page describes was measured on the live API on 12 December 2026.
 
 ## Overview
 
@@ -315,6 +403,10 @@ Up to 2,953 bytes of UTF-8 text, 4,296 letters or 7,089 digits at error correcti
 ### Can I put a logo in the middle of the code?
 
 Not with a parameter. Render the code at level `H`, which survives about 30% damage, paste a small logo over its center in your own tool, then check that phones still scan it.
+
+### Does chart.googleapis.com still generate QR codes?
+
+No. A request to `https://chart.googleapis.com/chart?cht=qr&chs=150x150&chl=Hello%20world` returned HTTP 404 when we tested it on 23 December 2026. Keep the query string and change the host to `image-charts.com`, as shown in [Migrating from the Google Chart API](#migrating-from-the-google-chart-api).
 
 ### Does the API make dynamic QR codes?
 
