@@ -338,6 +338,10 @@ In `chl` parameter, Expected "subgraph", "{", comment, identifier or whitespace 
 
 The full list of codes is on the [errors page](/errors).
 
+## Draw a graph from a spreadsheet
+
+If your data is a list of items with a "depends on" column, a short custom function can write the DOT code for you: see how to [show dependencies in Google Sheets as a graph](/guides/graph-in-google-sheets/).
+
 ## Coming from Google Image Charts?
 
 Google Image Charts had the same `cht=gv` chart and has been shut down. Image-Charts accepts the same `cht=gv` and `chl` parameters, so you only change the host of your URLs to `image-charts.com` (see [migrating from Google Image Charts](https://www.image-charts.com/migrating-from-google-image-charts)).

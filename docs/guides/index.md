@@ -10,7 +10,7 @@ Step-by-step tutorials and guides for integrating Image-Charts into various plat
 
 ## Integration Guides
 
-- [**Dependency Graph in Google Sheets**](graph-in-google-sheets.md) - How to display dependency graphs inside Google Sheets using Image-Charts API
+- [**Dependency Graph in Google Sheets**](graph-in-google-sheets.md) - How to turn a "depends on" column into a graph inside a Google Sheets cell
 - [**Send Charts to Slack**](send-charts-to-slack.md) - How to send image charts in Slack channels using the Slack Block Kit API
 - [**Salesforce Apex Charts**](salesforce-apex-charts.md) - How to generate image charts from Salesforce Apex language
 - [**Charts from Typeform**](charts-from-typeform.md) - How to send a radar chart by email from Typeform responses using Zapier

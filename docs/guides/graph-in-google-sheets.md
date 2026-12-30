@@ -1,66 +1,96 @@
 ---
-title: Dependency Graph in Google Sheets
-description: "Here is how to display a (dependency) graph inside Google Sheets thanks to Image-Charts API."
+title: Show Dependencies in Google Sheets as a Graph
+sidebar_label: Dependency Graph in Google Sheets
+description: "Turn a \"depends on\" column into a dependency graph inside a Google Sheets cell, with IMAGE() and a short Apps Script function to copy. The graph follows your edits."
 sidebar_position: 2
 ---
 
-# Dependency Graph in Google Sheets
+# Show dependencies in Google Sheets as a graph
 
-![Dependency graph in Google Sheets with Image-Charts](assets/dependency-graph-in-google-sheets-with-image-charts.png)
+To show dependencies in Google Sheets, list your items in one column and what each item depends on in the next one, then draw them with `IMAGE()` and the custom function below:
 
-:::info Use our Google Sheet add-on
-This tutorial is only there for educational purpose, use our [official add-on](https://chrome.google.com/webstore/detail/bainjkfkhoipphfdlnlcnoddiggamjpd/) instead if you wish to embed dependency graphs into Google Sheet!
-:::
+```
+=IMAGE(DEPENDENCY_GRAPH_URL(A2:A7, B2:B7))
+```
 
+The cell displays this dependency graph, and it is redrawn when you edit either column:
 
-Google Sheets is sometimes used to let teams collaboratively build roadmaps (some other tools like Jira helps there too), it is sometime helpful to visualize interactions and dependencies between these roadmap items.
+![Dependency graph drawn from a Google Sheets table: each arrow goes from a task to the tasks that depend on it](https://image-charts.com/chart?cht=gv&chl=digraph%20%7Bsplines%3D%22line%22%3Brankdir%3DLR%3B%22Get%202%20slices%20of%20bread%22-%3E%7B%22Put%20peanut%20butter%20on%201%20slice%22%20%22Put%20jelly%20on%201%20slice%22%7D%3B%22Put%20peanut%20butter%20on%201%20slice%22-%3E%7B%22Put%20away%20peanut%20butter%20jar%22%20%22Put%20slices%20together%22%7D%3B%22Put%20jelly%20on%201%20slice%22-%3E%7B%22Put%20slices%20together%22%20%22Put%20away%20jelly%20jar%22%7D%7D&icac=documentation&ichm=84858c9e37d7b5c28fc2f456460f4c9fbc55936f034a75e8bcbb934f70e8deaf)
 
-Let's build a "roadmap" to... make a sandwich.
+## 1. List the items and their dependencies
 
-Items | depends on
+Our example is the roadmap of a peanut butter and jelly sandwich. Put the headers in row 1 and the items in `A2:B7`:
+
+Items | Depends on
 :---- |:---------
 Get 2 slices of bread |
-Put peanut butter on 1 slice | Get 2 slices of bread WOW!
-Put jelly on 1 slice | Get 2 slices of bread WOW!
+Put peanut butter on 1 slice | Get 2 slices of bread
+Put jelly on 1 slice | Get 2 slices of bread
 Put away peanut butter jar | Put peanut butter on 1 slice
 Put slices together | Put peanut butter on 1 slice,Put jelly on 1 slice
 Put away jelly jar | Put jelly on 1 slice
 
-Try to visualize the dependencies between each step, it's hard right?
+- Separate several dependencies with a comma. Item names cannot contain one.
+- Write each name exactly as it appears in the first column. A typo creates an extra node in the graph.
 
-Sadly, Google Spreadsheets does not offer any kind of graph representations and we are left with our own mental representation, which is not great. Furthermore we can't easily extend Google Sheets with another chart representation.
+## 2. Add the custom function
 
-Hopefully there is a nice formula function called [IMAGE()](https://support.google.com/docs/answer/3093333?hl=en), that let's us insert image inside a cell.
+In the spreadsheet, open **Extensions**, then **Apps Script**. Paste this code and save:
 
-So we need to generate an image of a graph chart... Wait. That's exactly what Image-Chart [can do](/graph-viz-charts), it let you generate charts and graphs from a simple URL and then embed it inside emails, bots and... Google Sheets!
+```js
+/**
+ * Build the URL of a dependency graph image.
+ *
+ * @param {A2:A7} items One item per row.
+ * @param {B2:B7} dependsOn The items each row depends on, separated by commas.
+ * @return The Image-Charts URL to pass to IMAGE().
+ * @customfunction
+ */
+function DEPENDENCY_GRAPH_URL(items, dependsOn) {
+  if (items.length !== dependsOn.length) {
+    throw new Error('Both ranges must have the same number of rows.');
+  }
 
-How does it work?
+  const clean = value => String(value).trim();
+  const quote = JSON.stringify;
+  const children = new Map(); // item => the items that depend on it
+  const linked = new Set();
 
-Image-charts graph viz format ([cht=gv](/graph-viz-charts/#chart-types)) is built upon the most well known standard to build graph: the [dot language](http://bit.ly/2OpHwtW) and as you will see, it's quite easy to start with:
+  items.forEach(([cell], row) => {
+    const item = clean(cell);
+    if (!item) return;
+    clean(dependsOn[row][0]).split(',').map(clean).filter(Boolean).forEach(parent => {
+      children.set(parent, [...(children.get(parent) || []), item]);
+      linked.add(parent).add(item);
+    });
+  });
 
-```
-https://image-charts.com/chart
-?cht=gv:dot
-&chl=digraph G {
-  main -> parse -> execute;
-  main -> init;
-  main -> cleanup;
-  execute -> make_string;
-  execute -> printf
-  init -> make_string;
-  main -> printf;
-  execute -> compare;
+  const alone = items.map(([cell]) => clean(cell)).filter(item => item && !linked.has(item));
+  const statements = [
+    'splines="line"',
+    'rankdir=LR',
+    ...[...children].map(([parent, list]) => `${quote(parent)}->{${list.map(quote).join(' ')}}`),
+    ...alone.map(quote)
+  ];
+
+  return 'https://image-charts.com/chart?cht=gv&chl=' +
+    encodeURIComponent(`digraph {${statements.join(';')}}`);
 }
 ```
 
-![chart](https://image-charts.com/chart?cht=gv&chl=digraph%20G%20{%20main%20-%3E%20parse%20-%3E%20execute;%20main%20-%3E%20init;%20main%20-%3E%20cleanup;%20execute%20-%3E%20make_string;%20execute%20-%3E%20printf%20init%20-%3E%20make_string;%20main%20-%3E%20printf;%20execute%20-%3E%20compare;%20}&icac=documentation&ichm=3d96c7e39bd4e2cdafd93cbd3936f6d09de32f0fa41d8b63c29faf1d24249766)
+## 3. Display the graph in a cell
 
-The next step we need is create a custom formula function `DEPENDENCY_GRAPH_URL(itemRows, dependsOnRows)` that will require two parameters:
+Enter the formula in an empty cell:
 
-- an `itemRows` column range, representing every roadmap item per row
-- a `dependsOnRows` column range, where each row represent a comma-separated list of items the current row depends on.
+```
+=IMAGE(DEPENDENCY_GRAPH_URL(A2:A7, B2:B7))
+```
 
-Looking back at our table, our custom formula function to build a URL like this:
+[`IMAGE()`](https://support.google.com/docs/answer/3093333?hl=en) fits the graph inside the cell, so merge a few cells or enlarge the row to make it readable. If your spreadsheet's locale writes decimals with a comma (French or German, for example), separate the arguments with a semicolon: `A2:A7; B2:B7`.
+
+## How it works
+
+The function writes your table in the [DOT language](https://en.wikipedia.org/wiki/DOT_(graph_description_language)) and puts it in the URL of an Image-Charts [GraphViz chart](/graph-viz-charts/) (`cht=gv`). For the sandwich, the URL contains, before encoding:
 
 ```
 https://image-charts.com/chart
@@ -74,16 +104,37 @@ https://image-charts.com/chart
 }
 ```
 
-![chart](https://image-charts.com/chart?cht=gv&chl=digraph%20%7Bsplines%3D%22line%22%3Brankdir%3DLR%3B%22Get%202%20slices%20of%20bread%22-%3E%7B%22Put%20peanut%20butter%20on%201%20slice%22%20%22Put%20jelly%20on%201%20slice%22%7D%3B%22Put%20peanut%20butter%20on%201%20slice%22-%3E%7B%22Put%20away%20peanut%20butter%20jar%22%20%22Put%20slices%20together%22%7D%3B%22Put%20jelly%20on%201%20slice%22-%3E%7B%22Put%20slices%20together%22%20%22Put%20away%20jelly%20jar%22%7D%7D&icac=documentation&ichm=84858c9e37d7b5c28fc2f456460f4c9fbc55936f034a75e8bcbb934f70e8deaf)
-
 :::note
-In dot language, `"a" -> {"b" "c"}` let you express that both `b` and `c` depend on `a`.
+In DOT, `"a" -> {"b" "c"}` means that both `b` and `c` depend on `a`.
 :::
 
-So our custom function needs to generate the Image-Charts URL that we will then pass to google spreadsheet IMAGE() function. [Here it is!](https://github.com/image-charts/google-sheets-add-on-dependency-graph/blob/master/main.js#L13).
-
-Ok, now let's run it:
+This video shows the function running in a spreadsheet:
 
 <iframe style={{width: '100%', height: '450px', border: '0px'}} frameBorder="0" allowFullScreen src="https://www.youtube.com/embed/2T6oHo7FVdI?rel=0&showinfo=0"></iframe>
 
-Perfect! We've followed the single-source-of-truth principle from top to bottom, we've got no data duplicated and live graph reload for free, awesome!
+You can change the drawing in the function:
+
+- `rankdir=TB` draws the graph from top to bottom instead of left to right.
+- `splines="ortho"` draws right-angled arrows, `splines="curved"` curved ones.
+
+A graph can hold up to 200 nodes and 400 edges, see the [GraphViz limits](/graph-viz-charts/#known-limitations).
+
+## Use the add-on instead of the script
+
+Our [Dependency graph visualization add-on](https://workspace.google.com/marketplace/app/dependency_graph_visualization/585629324650) provides a `DEPENDENCY_GRAPH_URL` function with no code to paste. It takes the arrow style as an optional third argument (`line`, `polyline`, `curved`, `ortho` or `spline`) and refuses graphs whose URL is longer than 2,000 characters. Its [source code](https://github.com/image-charts/google-sheets-add-on-dependency-graph) is on GitHub.
+
+## Remove the watermark
+
+Paid plans remove the watermark when the URL is signed. Add the `IMAGECHARTS` function from the Google Sheets tab of the [signature guide](/enterprise/), then wrap the URL with it:
+
+```
+=IMAGE(IMAGECHARTS(DEPENDENCY_GRAPH_URL(A2:A7, B2:B7), "ACCOUNT_ID", "SECRET_KEY"))
+```
+
+Anyone who can view the formula can read the key, so keep this one for spreadsheets you do not share.
+
+## What about dependencies between formulas?
+
+This graph shows the dependencies you write in the table. It does not read your formulas to find which cells they use. To check a single cell, `=FORMULATEXT(C2)` displays the formula of `C2` with the cells it refers to.
+
+For bar, line or pie charts built from cell values, or a chart emailed from a spreadsheet every week, follow the [Google Sheets chart guide](https://www.image-charts.com/how-to-pages-integrations/google-sheets).
