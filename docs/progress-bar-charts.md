@@ -1,24 +1,38 @@
 ---
-title: Progress Bar Charts
-description: "Progress bar charts as image using Image-charts API. Generate progress bar images in email based on your customer behaviour."
+title: "Progress bar chart: parameters"
+sidebar_label: Progress Bar Charts
+description: "Parameters of a progress bar chart in the Image-Charts API: cht=bhs, chd, chco, chma, chxs, chf and chl, with plain, gradient and two-color examples."
 sidebar_position: 9
 ---
 
-# Progress bar chart
+# Progress bar chart: parameters
 
-Build one without code: the [progress bar generator](https://www.image-charts.com/progress-bar-generator) lets you set the value, goal, colors, size and label, then copy the image URL.
+This page is the reference for the URL parameters that draw a progress bar with the Image-Charts API. To set a value and colors in a form and copy the finished URL, use the [progress bar generator](https://www.image-charts.com/progress-bar-generator).
 
-This section describes how to create a progress bar chart using the Image-Chart API.  Progress bar are excellent to show the progress of something associated with your customer, your product or anything else. We have made it really easy to setup.
+A progress bar is a horizontal stacked bar chart with two values: the part that is done and the part that is left. The API returns it as a PNG image, so it also displays in emails, where scripts do not run.
 
-If you are already sending email including progress bars, but it takes a lot of resource to build and is not live, or, if you've thinking of ways to include a progress bar in your email - this is the solution.
+## Parameters
+
+| Parameter | Example | What it does |
+|---|---|---|
+| [`cht`](./bar-charts.md) | `bhs` | Horizontal stacked bars: both values sit end to end on one bar. |
+| [`chs`](./reference/chart-size.md) | `700x80` | Width and height of the image, in pixels. |
+| [`chd`](./reference/data-format.md) | `a:65\|35` | Part done, then part left. For a percentage, the two add up to 100. |
+| [`chco`](./bar-charts.md#series-colors) | `CFB948,E3E3E3` | Color of the part done, then color of the part left. |
+| [`chma`](./reference/chart-margin.md) | `-10,0,0,-10` | Negative left and bottom margins, so the bar fills the image. |
+| [`chxt`](./reference/chart-axis.md), `chxs` | `x,y` | Turn both axes on, then make their lines and labels transparent. |
+| [`chf`](./reference/background-fill.md) | `bg,s,FFFFFF00` | Transparent background. A second fill, `b0,lg,…`, adds a gradient to the bar. |
+| [`chl`](./reference/chart-label.md) | `65%25\|` | Text on the part done. `%25` is the percent sign in a URL. |
+| [`chlps`](./reference/chart-label.md#positionning-and-formatting) | `color,FFFFFF\|font.size,16` | Color and size of that text. |
+| [`chbr`](./bar-charts.md#rounded-bar) | `20` | Rounds the right end of the bar, radius in pixels. |
 
 ## Overview
 
-Progress bars are a great way to show a customer the status of their loyalty points live via email.
+Three variants, from a plain bar to a two-color one. A common use is a customer's loyalty points in an email.
 
 #### Simple
 
-Progress bars are nothing else that horizontal [bar charts](./bar-charts.md) with negative [margins](./reference/chart-margin.md) (`left_margin`: -10px, `bottom_margin`: -10px):
+A progress bar is a horizontal [bar chart](./bar-charts.md) with negative [margins](./reference/chart-margin.md) (`left_margin`: -10px, `bottom_margin`: -10px):
 
 ```
 chma=-10,0,0,-10
