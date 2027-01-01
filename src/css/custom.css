@@ -337,14 +337,14 @@ th {
   border-bottom-color: var(--ic-gray-700);
 }
 
-/* Long parameter values wrap on small screens instead of widening the page */
-@media (max-width: 996px) {
-  .markdown td code,
-  .markdown th code {
-    overflow-wrap: anywhere;
-    white-space: normal;
-  }
+/* Long parameter values wrap instead of widening the page */
+.markdown td code,
+.markdown th code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 
+@media (max-width: 996px) {
   .markdown td,
   .markdown th {
     padding: 0.75rem 0.5rem;
