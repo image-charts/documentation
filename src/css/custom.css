@@ -337,6 +337,15 @@ th {
   border-bottom-color: var(--ic-gray-700);
 }
 
+/* Long parameter values wrap on small screens instead of widening the page */
+@media (max-width: 996px) {
+  .markdown td code,
+  .markdown th code {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
 /* ============================================
    Images - Chart Examples
    ============================================ */
