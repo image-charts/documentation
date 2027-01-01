@@ -344,6 +344,11 @@ th {
     overflow-wrap: anywhere;
     white-space: normal;
   }
+
+  .markdown td,
+  .markdown th {
+    padding: 0.75rem 0.5rem;
+  }
 }
 
 /* ============================================
